@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Worklite App</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<div id="toast"></div>
+<div class="bg-shape"><div class="bg-shape-inner"></div></div>
+
+<!-- ═══════════ LOGIN PAGE ═══════════ -->
+<div id="page-login">
+  <div class="main-wrap">
+    <div class="content-wrap">
+
+      <div class="left-side">
+        <h1>Bienvenido al Software que te cuida</h1>
+        <img class="hero-img"
+          src="https://storage.googleapis.com/linebox-cdn/Screenshot%202024-03-18%20at%2021.48.41.png"
+          alt="Worklite" onerror="this.style.display='none'"/>
+      </div>
+
+      <div class="right-side">
+        <div class="card">
+          <div class="logo-wrap"><span class="logo-text">WORKLITE</span></div>
+
+          <!-- LOGIN -->
+          <div id="sec-login">
+            <p class="card-title">Iniciar Sesión</p>
+            <div class="form-group">
+              <input id="l-email" class="input-field" type="email" placeholder="Correo *" autocomplete="email"/>
+              <input id="l-pass"  class="input-field" type="password" placeholder="Contraseña *"/>
+            </div>
+            <button id="btn-login" class="btn-primary" onclick="doLogin()">Iniciar Sesión</button>
+            <p class="link-text" onclick="show('forgot-email')">Olvidé mi contraseña</p>
+            <p class="link-text accent" onclick="show('register')">¿No tienes cuenta? Regístrate</p>
+          </div>
+
+          <!-- REGISTRO -->
+          <div id="sec-register" class="hidden">
+            <p class="card-title">Crear Cuenta</p>
+            <div class="form-group">
+              <input id="r-name"  class="input-field" type="text"     placeholder="Nombre completo *"/>
+              <input id="r-email" class="input-field" type="email"    placeholder="Correo *"/>
+              <input id="r-pass"  class="input-field" type="password" placeholder="Contraseña *"/>
+              <input id="r-pass2" class="input-field" type="password" placeholder="Confirmar contraseña *"/>
+            </div>
+            <button id="btn-register" class="btn-primary" onclick="doRegister()">Registrarse</button>
+            <p class="link-text" onclick="show('login')">← Volver al login</p>
+          </div>
+
+          <!-- STEP 1: Ingresar correo -->
+          <div id="sec-forgot-email" class="hidden">
+            <p class="card-title">Recuperar Contraseña</p>
+            <p class="card-sub">Ingresa tu correo y te enviaremos un código de 6 dígitos.</p>
+            <div class="form-group">
+              <input id="f-email" class="input-field" type="email" placeholder="Correo *"/>
+            </div>
+            <button id="btn-forgot" class="btn-primary" onclick="doForgot()">Enviar Código</button>
+            <p class="link-text" onclick="show('login')">← Volver</p>
+          </div>
+
+          <!-- STEP 2: Ingresar OTP -->
+          <div id="sec-forgot-otp" class="hidden">
+            <p class="card-title">Ingresa el Código</p>
+            <p class="card-sub" id="otp-hint">Enviamos un código de 6 dígitos a tu correo.</p>
+            <div class="otp-wrap">
+              <input id="otp-1" class="otp-input" type="text" maxlength="1" inputmode="numeric" oninput="otpMove(this,'otp-2')"/>
+              <input id="otp-2" class="otp-input" type="text" maxlength="1" inputmode="numeric" oninput="otpMove(this,'otp-3')" onkeydown="otpBack(event,'otp-1')"/>
+              <input id="otp-3" class="otp-input" type="text" maxlength="1" inputmode="numeric" oninput="otpMove(this,'otp-4')" onkeydown="otpBack(event,'otp-2')"/>
+              <input id="otp-4" class="otp-input" type="text" maxlength="1" inputmode="numeric" oninput="otpMove(this,'otp-5')" onkeydown="otpBack(event,'otp-3')"/>
+              <input id="otp-5" class="otp-input" type="text" maxlength="1" inputmode="numeric" oninput="otpMove(this,'otp-6')" onkeydown="otpBack(event,'otp-4')"/>
+              <input id="otp-6" class="otp-input" type="text" maxlength="1" inputmode="numeric" oninput="otpDone()" onkeydown="otpBack(event,'otp-5')"/>
+            </div>
+            <button id="btn-otp" class="btn-primary" onclick="doVerifyOTP()">Verificar Código</button>
+            <p class="link-text" onclick="doForgot()">Reenviar código</p>
+            <p class="link-text" onclick="show('login')">← Volver</p>
+          </div>
+
+          <!-- STEP 3: Nueva contraseña -->
+          <div id="sec-forgot-reset" class="hidden">
+            <p class="card-title">Nueva Contraseña</p>
+            <p class="card-sub">Código verificado ✅ Ahora crea tu nueva contraseña.</p>
+            <div class="form-group">
+              <input id="np-pass"  class="input-field" type="password" placeholder="Nueva contraseña *"/>
+              <input id="np-pass2" class="input-field" type="password" placeholder="Confirmar contraseña *"/>
+            </div>
+            <button id="btn-reset" class="btn-primary" onclick="doReset()">Cambiar Contraseña</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ DASHBOARD ═══════════ -->
+<div id="page-dashboard" class="hidden">
+  <header class="dash-header">
+    <span class="logo-text">WORKLITE</span>
+    <div class="user-badge">
+      <div class="avatar" id="d-avatar">U</div>
+      <span class="user-name" id="d-name"></span>
+      <button class="btn-logout" onclick="doLogout()">Cerrar sesión</button>
+    </div>
+  </header>
+  <div class="dash-body">
+    <div class="dash-welcome" id="d-welcome">¡Bienvenido!</div>
+    <p class="dash-sub">Software HSE de Prevención de Riesgos ✅</p>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="s-icon">🛡️</div><div class="s-val">Activo</div><div class="s-lbl">Sistema</div></div>
+      <div class="stat-card"><div class="s-icon">📋</div><div class="s-val">0</div><div class="s-lbl">Formularios</div></div>
+      <div class="stat-card"><div class="s-icon">⚠️</div><div class="s-val">0</div><div class="s-lbl">Hallazgos</div></div>
+      <div class="stat-card"><div class="s-icon">✅</div><div class="s-val">0</div><div class="s-lbl">Chequeos</div></div>
+    </div>
+    <div class="info-panel">
+      <h3>📡 Estado del servidor</h3>
+      <div class="info-row">🟢 <strong>Backend:</strong>&nbsp;Node.js + Express</div>
+      <div class="info-row">💾 <strong>Base de datos:</strong>&nbsp;JSON offline</div>
+      <div class="info-row">🔐 <strong>Seguridad:</strong>&nbsp;JWT + bcryptjs + OTP</div>
+      <div class="info-row">📧 <strong>Correos:</strong>&nbsp;Gmail (nodemailer)</div>
+    </div>
+    <div class="users-panel">
+      <h3>👥 Usuarios registrados</h3>
+      <div id="users-container"><p class="no-users">Cargando...</p></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Estado global
+let forgotEmail = ''
+
+// ── Toast ────────────────────────────────────────────────
+let _tt
+function toast(type, msg) {
+  const el = document.getElementById('toast')
+  el.className = 'toast show ' + type
+  el.innerHTML = (type==='ok'?'✅':type==='error'?'❌':'⚠️') + ' ' + msg
+  clearTimeout(_tt); _tt = setTimeout(()=>el.classList.remove('show'), 4000)
+}
+
+// ── Mostrar sección ──────────────────────────────────────
+function show(sec) {
+  ['login','register','forgot-email','forgot-otp','forgot-reset'].forEach(s=>{
+    document.getElementById('sec-'+s).classList.toggle('hidden', s!==sec)
+  })
+}
+
+// ── Páginas ──────────────────────────────────────────────
+function showPage(p) {
+  document.getElementById('page-login').classList.toggle('hidden', p!=='login')
+  document.getElementById('page-dashboard').classList.toggle('hidden', p!=='dashboard')
+  document.querySelector('.bg-shape').style.display = p==='dashboard'?'none':''
+}
+
+// ── OTP Inputs ───────────────────────────────────────────
+function otpMove(el, nextId) {
+  el.value = el.value.replace(/\D/g,'')
+  if(el.value && nextId) document.getElementById(nextId)?.focus()
+}
+function otpBack(e, prevId) {
+  if(e.key==='Backspace' && !e.target.value) document.getElementById(prevId)?.focus()
+}
+function otpDone() { document.getElementById('btn-otp').click() }
+function getOTP() {
+  return ['otp-1','otp-2','otp-3','otp-4','otp-5','otp-6']
+    .map(id=>document.getElementById(id).value).join('')
+}
+function clearOTP() {
+  ['otp-1','otp-2','otp-3','otp-4','otp-5','otp-6']
+    .forEach(id=>document.getElementById(id).value='')
+  document.getElementById('otp-1').focus()
+}
+
+// ── API helper ───────────────────────────────────────────
+async function api(url, body) {
+  const token = localStorage.getItem('wl_token')
+  const opts  = { method:'POST', headers:{'Content-Type':'application/json'} }
+  if(body) opts.body = JSON.stringify(body)
+  if(token) opts.headers['Authorization'] = 'Bearer '+token
+  const r = await fetch(url, opts)
+  return r.json()
+}
+
+// ── LOGIN ────────────────────────────────────────────────
+async function doLogin() {
+  const email    = document.getElementById('l-email').value.trim()
+  const password = document.getElementById('l-pass').value
+  if(!email)    return toast('warn','Ingresa tu correo')
+  if(!password) return toast('warn','Ingresa tu contraseña')
+  const btn = document.getElementById('btn-login')
+  btn.disabled=true; btn.textContent='Cargando...'
+  try {
+    const d = await api('/api/login',{email,password})
+    if(d.msg==='ok') {
+      localStorage.setItem('wl_token', d.token)
+      localStorage.setItem('wl_user',  JSON.stringify(d.user))
+      loadDashboard(d.user)
+      toast('ok','¡Bienvenido, '+d.user.name+'!')
+    } else { toast('error', d.data) }
+  } catch { toast('error','No se pudo conectar al servidor') }
+  btn.disabled=false; btn.textContent='Iniciar Sesión'
+}
+
+// ── REGISTRO ─────────────────────────────────────────────
+async function doRegister() {
+  const name  = document.getElementById('r-name').value.trim()
+  const email = document.getElementById('r-email').value.trim()
+  const pass  = document.getElementById('r-pass').value
+  const pass2 = document.getElementById('r-pass2').value
+  if(!name||!email||!pass) return toast('warn','Todos los campos son requeridos')
+  if(pass!==pass2)          return toast('error','Las contraseñas no coinciden')
+  if(pass.length<6)         return toast('warn','Mínimo 6 caracteres')
+  const btn = document.getElementById('btn-register')
+  btn.disabled=true; btn.textContent='Registrando...'
+  try {
+    const d = await api('/api/register',{name,email,password:pass})
+    if(d.msg==='ok') {
+      toast('ok','¡Cuenta creada! Ahora inicia sesión')
+      show('login')
+      document.getElementById('l-email').value = email
+    } else { toast('error', d.data) }
+  } catch { toast('error','No se pudo conectar al servidor') }
+  btn.disabled=false; btn.textContent='Registrarse'
+}
+
+// ── PASO 1: Enviar OTP ───────────────────────────────────
+async function doForgot() {
+  const email = document.getElementById('f-email').value.trim()
+  if(!email) return toast('warn','Ingresa tu correo')
+  const btn = document.getElementById('btn-forgot')
+  btn.disabled=true; btn.textContent='Enviando...'
+  try {
+    const d = await api('/api/forgot',{email})
+    if(d.msg==='ok') {
+      forgotEmail = email
+      document.getElementById('otp-hint').textContent = 'Enviamos un código a: '+email
+      show('forgot-otp')
+      clearOTP()
+      toast('ok', d.data)
+    } else { toast('error', d.data) }
+  } catch { toast('error','No se pudo conectar al servidor') }
+  btn.disabled=false; btn.textContent='Enviar Código'
+}
+
+// ── PASO 2: Verificar OTP ────────────────────────────────
+async function doVerifyOTP() {
+  const otp = getOTP()
+  if(otp.length<6) return toast('warn','Ingresa los 6 dígitos del código')
+  const btn = document.getElementById('btn-otp')
+  btn.disabled=true; btn.textContent='Verificando...'
+  try {
+    const d = await api('/api/verify-otp',{email:forgotEmail, otp})
+    if(d.msg==='ok') {
+      show('forgot-reset')
+      toast('ok','¡Código correcto! Ahora crea tu nueva contraseña')
+    } else {
+      toast('error', d.data)
+      clearOTP()
+    }
+  } catch { toast('error','No se pudo conectar al servidor') }
+  btn.disabled=false; btn.textContent='Verificar Código'
+}
+
+// ── PASO 3: Nueva contraseña ─────────────────────────────
+async function doReset() {
+  const otp   = getOTP()
+  const pass  = document.getElementById('np-pass').value
+  const pass2 = document.getElementById('np-pass2').value
+  if(!pass)       return toast('warn','Ingresa tu nueva contraseña')
+  if(pass!==pass2) return toast('error','Las contraseñas no coinciden')
+  if(pass.length<6) return toast('warn','Mínimo 6 caracteres')
+  const btn = document.getElementById('btn-reset')
+  btn.disabled=true; btn.textContent='Cambiando...'
+  try {
+    const d = await api('/api/reset',{email:forgotEmail, otp, password:pass})
+    if(d.msg==='ok') {
+      toast('ok','¡Contraseña cambiada! Ahora inicia sesión')
+      show('login')
+      document.getElementById('l-email').value = forgotEmail
+      forgotEmail = ''
+    } else { toast('error', d.data) }
+  } catch { toast('error','No se pudo conectar al servidor') }
+  btn.disabled=false; btn.textContent='Cambiar Contraseña'
+}
+
+// ── DASHBOARD ────────────────────────────────────────────
+function loadDashboard(user) {
+  document.getElementById('d-welcome').textContent = '¡Bienvenido, '+user.name+'!'
+  document.getElementById('d-name').textContent    = user.name
+  document.getElementById('d-avatar').textContent  = user.name.charAt(0).toUpperCase()
+  showPage('dashboard')
+  loadUsers()
+}
+
+async function loadUsers() {
+  try {
+    const r = await fetch('/api/users',{headers:{'Authorization':'Bearer '+localStorage.getItem('wl_token')}})
+    const d = await r.json()
+    const c = document.getElementById('users-container')
+    if(!d.users?.length){ c.innerHTML='<p class="no-users">No hay usuarios aún.</p>'; return }
+    c.innerHTML=`<table class="user-table">
+      <thead><tr><th>#</th><th>Nombre</th><th>Correo</th><th>Registrado</th></tr></thead>
+      <tbody>${d.users.map((u,i)=>`<tr><td>${i+1}</td><td>${u.name}</td><td>${u.email}</td><td>${new Date(u.createdAt).toLocaleDateString('es-CL')}</td></tr>`).join('')}</tbody>
+    </table>`
+  } catch { document.getElementById('users-container').innerHTML='<p class="no-users">Error al cargar.</p>' }
+}
+
+// ── LOGOUT ───────────────────────────────────────────────
+function doLogout() {
+  localStorage.removeItem('wl_token'); localStorage.removeItem('wl_user')
+  showPage('login'); show('login')
+  document.getElementById('l-email').value=''
+  document.getElementById('l-pass').value=''
+  toast('ok','Sesión cerrada')
+}
+
+// ── ENTER KEY ────────────────────────────────────────────
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Enter') return
+  if(!document.getElementById('sec-login').classList.contains('hidden'))         doLogin()
+  else if(!document.getElementById('sec-register').classList.contains('hidden')) doRegister()
+  else if(!document.getElementById('sec-forgot-email').classList.contains('hidden')) doForgot()
+})
+
+// ── AUTO LOGIN ───────────────────────────────────────────
+;(()=>{
+  const t=localStorage.getItem('wl_token'), u=localStorage.getItem('wl_user')
+  if(t&&u){ try{loadDashboard(JSON.parse(u))}catch{localStorage.clear()} }
+})()
+</script>
+</body>
+</html>
